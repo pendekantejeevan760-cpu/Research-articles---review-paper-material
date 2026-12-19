@@ -2,7 +2,7 @@
 
 Companion data, auditable coding sheets, figures, reproduction scripts, and LaTeX/BibTeX sources for:
 
-> **Jeevan Pendekanti and Monica Subashini M** (2026). *Resting-State EEG in Autism Spectrum Disorder: A Full-Text Review of Signal Features, Analytical Modalities, and Clinical Translation.* Vellore Institute of Technology, Vellore, Tamil Nadu, India.
+*Resting-State EEG in Autism Spectrum Disorder: A Full-Text Review of Signal Features, Analytical Modalities, and Clinical Translation.*
 
 ## Repository Contents
 
