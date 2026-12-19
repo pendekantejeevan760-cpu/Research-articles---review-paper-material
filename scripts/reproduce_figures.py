@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Patch
 from matplotlib.lines import Line2D
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -260,9 +260,9 @@ bin_items = [("Sampling rate (fs)","flag_fs"),("Artifact handling","flag_art"),(
              ("Channel count","flag_ch"),("Recording state (EO/EC)","flag_state"),("Sex / female count","flag_sex"),
              ("MCC / FDR / perm.","flag_mcc"),("Epilepsy screened/noted","flag_epi"),("Effect size reported","flag_eff")]
 tier_specs = [
-    ("Medication*",   "med_tier",   [("Controlled_or_Excluded","#0072B2","Ctrl/excl."),("Reported_Only","#56B4E9","Rep."),("Not_Specified","#E5E7EB","NR")]),
-    ("ID / MV*",      "id_mv_tier", [("Included","#009E73","Incl."),("Excluded","#E69F00","Excl."),("Not_Specified","#E5E7EB","NR")]),
-    ("Muscle / EMG*", "emg_tier",   [("Dedicated","#991B1B","Ded."),("Routine_ICA_or_Pipeline","#D55E00","ICA/pipe."),("Not_Specified","#E5E7EB","NR")]),
+    ("Medication",   "med_tier",   [("Controlled_or_Excluded","#0072B2","Ctrl/excl."),("Reported_Only","#56B4E9","Rep."),("Not_Specified","#E5E7EB","NR")]),
+    ("ID / MV",      "id_mv_tier", [("Included","#009E73","Incl."),("Excluded","#E69F00","Excl."),("Not_Specified","#E5E7EB","NR")]),
+    ("Muscle / EMG", "emg_tier",   [("Dedicated","#991B1B","Ded."),("Routine_ICA_or_Pipeline","#D55E00","ICA/pipe."),("Not_Specified","#E5E7EB","NR")]),
 ]
 labels_b = [lb for lb,_,_ in reversed(tier_specs)] + [""] + [lb for lb,_ in reversed(bin_items)]
 yb = np.arange(len(labels_b))
