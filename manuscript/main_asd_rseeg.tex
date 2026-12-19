@@ -1,0 +1,421 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{array}
+
+\graphicspath{{../figures/}}
+
+\markboth{}{}
+
+\begin{document}
+
+\title{Resting-State EEG in Autism Spectrum Disorder: A Full-Text Review of Signal Features, Analytical Modalities, and Clinical Translation}
+
+\author{Jeevan~Pendekanti
+and~Monica~Subashini~M%
+\thanks{Manuscript prepared December 20, 2026. Literature review of published peer-reviewed resting-state EEG studies in autistic populations.}%
+\thanks{J.~Pendekanti (corresponding author, e-mail: \texttt{pendekante.jeevan2023@vitstudent.ac.in}) and M.~Subashini~M (e-mail: \texttt{monicasubashini.m@vit.ac.in}) are with Vellore Institute of Technology, Vellore, Tamil Nadu, India.}}
+
+\maketitle
+
+\begin{abstract}
+Resting-state electroencephalography (rs-EEG) is widely used in autism spectrum disorder (ASD) because it is non-invasive, scalable, and feasible across ages and support needs. Yet studies rely on coupled feature families, heterogeneous protocols, and inconsistent validation. This structured narrative review synthesizes 45 full-text-verified, peer-reviewed empirical rs-EEG studies in autistic cohorts (2019--2026, including 2021) across seven modalities: spectral power and peak alpha frequency ($n=8$), aperiodic ($1/f$) activity and excitation/inhibition proxies ($n=7$), complexity and entropy ($n=5$), EEG microstates ($n=5$), undirected functional connectivity and graph topology ($n=5$), directed functional connectivity ($n=6$), and machine learning, deep learning, and feature fusion ($n=9$). Autistic sample sizes spanned 13--280 (median 44, including 10 intervention trials). Full-text auditing exposes substantial concentration: five studies reuse the same 28-adult UK Sheffield dataset, four draw from US ACE GENDAAR, and ten (22.2\%) stem from Beijing Normal University teams (eight from one group). While 20 of 45 studies (44.4\%) report routine ICA or pipeline muscle-component rejection, none (0/45) report dedicated EMG channels or quantitative high-frequency EMG checks. Large cohorts emphasize developmental trajectories, biological subtyping, and normative deviations rather than single diagnostic signatures, whereas small reused samples and pre-split feature selection inflate predictive accuracies. Advancing ASD rs-EEG requires phenotype stratification, standardized acquisition, cross-modality modeling, reproducibility-first machine learning, and independent multisite validation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Autism spectrum disorder, resting-state EEG, spectral parameterization, excitation/inhibition balance, EEG microstates, functional connectivity, deep learning, literature review.
+\end{IEEEkeywords}
+
+% ----------------------------------------------------------------------
+\section{Introduction}
+Autism spectrum disorder (ASD) is diagnosed behaviorally under DSM-5 and DSM-5-TR criteria \cite{apa2013dsm5,apa2022dsm5tr}, yet autistic individuals vary widely in age, cognitive ability, language development, sensory reactivity, genetic architecture, and medication exposure \cite{lord2020autism,hirota2023asd}, alongside frequent co-occurring conditions such as attention-deficit/hyperactivity disorder (ADHD) \cite{aiello2021dsm5,hours2022asd,lauzhu2019adhd}. Because behavioral assessments rely heavily on informant reports and clinician observation, objective neurophysiological measures have been investigated to clarify underlying mechanisms, characterize developmental trajectories, stratify biologically distinct subgroups, and evaluate response to interventions.
+
+Resting-state electroencephalography (rs-EEG) is particularly suited to this agenda. It captures spontaneous macroscopic neural dynamics at millisecond temporal resolution without requiring complex task compliance, enabling recordings in infants, minimally verbal children, and adults \cite{wang2013rseeg,oreilly2017connectivity}. Early reviews highlighted a qualitative ``U-shaped'' spectral power profile (elevated delta/theta and beta/gamma alongside reduced alpha) \cite{wang2013rseeg} and mixed long-range under-connectivity with local over-connectivity \cite{oreilly2017connectivity}. Subsequent systematic reviews and meta-analyses synthesized single domains: pooled resting-state spectral power \cite{neo2023meta}, static functional connectivity \cite{bogeatribeiro2023}, developmental aperiodic activity \cite{stanyard2024aperiodic}, microstates \cite{wei2025microstates}, diagnostic machine learning \cite{li2024mlreview}, and post-hoc explainable AI \cite{martelli2026xai}.
+
+Because those reviews largely examine one feature family in isolation, clinicians and engineers still lack a unified, full-text-verified synthesis comparing all major rs-EEG analytical paradigms side by side, explicitly clarifying how metrics mathematically couple onto the same underlying signal. This review addresses four practical questions:
+\begin{enumerate}
+\item What are the major analytical modalities applied to rs-EEG in autistic populations, and how are they mathematically defined and coupled?
+\item What neurophysiological property does each modality measure, and how robustly does it relate to clinical phenotypes and interventions?
+\item How large, diverse, developmentally representative, and methodologically complete are recent full-text-verified cohorts?
+\item Which engineering, statistical, and reporting practices are required to advance ASD rs-EEG from exploratory correlates toward clinically credible biomarkers?
+\end{enumerate}
+
+% ----------------------------------------------------------------------
+\section{Review Scope, Selection Transparency, and Organization}
+This work is a \emph{purposive structured narrative literature review} guided by the Scale for the Assessment of Narrative Review Articles (SANRA) \cite{baethge2019sanra}. It is not a preregistered exhaustive systematic review or quantitative meta-analysis, and modality counts reflect intentional breadth rather than exhaustive publication prevalence.
+
+\textbf{Search strategy, hit counts, and cutoff:} Targeted searches were conducted through December~20, 2026, primarily in PubMed/MEDLINE using Boolean combinations requiring human autism terms (\texttt{autism spectrum disorder}[MeSH] OR \texttt{autistic disorder}[MeSH] OR \texttt{autis*} OR \texttt{ASD} OR \texttt{Asperger*}) AND resting-state EEG terms (\texttt{resting-state EEG} OR \texttt{resting state EEG} OR \texttt{rs-EEG} OR \texttt{spontaneous EEG}) AND modality-specific terms. Six core PubMed queries returned \emph{216 total hits} (spectral/PAF: 66, 30 fetched; aperiodic/E-I: 31, 30 fetched; complexity/entropy: 20, 20 fetched; microstates: 18, 18 fetched; FC/graph: 54, 30 fetched; ML/DL: 27, 27 fetched; 155 fetched, deduplicating/filtering to 107 peer-reviewed empirical candidate records in our archived export, 68 from 2025--2026). Non-selected candidates were excluded for task/ERP-only paradigms, non-EEG or non-ASD populations, review/preprint type, or purposive modality balance. Supplemental targeted full-text additions supplied the 6 directed functional connectivity studies (not covered by a separate core PubMed export), 4 peer-reviewed DL/IEEE venue studies (\emph{IEEE TNSRE}, \emph{IEEE EMBC}, \emph{Neural Networks}, and \emph{CMPB}) to mitigate engineering-database bias, and 2 landmark 2021 cohorts from \emph{Journal of Neurodevelopmental Disorders}. Because PubMed's default newest-first fetch prioritizes recent indexing and publication volume in spectral parameterization, microstates, and ML/DL accelerated sharply after 2023, \emph{29 of 45} curated studies carry 2025--2026 issue dates (21 in 2026, 46.7\%).
+
+\textbf{Eligibility and operational audit rubric:} Every study in Table~\ref{tab:corpus} ($n=45$) is a peer-reviewed human study analyzing resting-state scalp EEG in an autistic cohort; animal, syndromic-only, and non-ASD studies were excluded. \emph{All 45 empirical studies (100\%) were audited directly from full-text PDFs or open-access PMC XMLs.} Ancillary comparative, single-case, and methodological works---Fragile~X comparisons \cite{proteau2024fxs}, biophysical modeling \cite{alvarado2026neuronasd}, zero-lag/Kalman connectivity algorithms \cite{salehi2022ddtf,rajabioun2020kalman,coben2014mixed}, and an rTMS single-case report \cite{aydin2025rtms}---are cited strictly as context and excluded from Table~\ref{tab:corpus} denominators. Eight prior reviews (2013--2026; Table~\ref{tab:reviews}) and foundational standards frame the synthesis.
+
+To eliminate ambiguous binary flags in Fig.~\ref{fig:reports}b, three confounds were coded using explicit three-tier operational criteria on article body text (excluding reference lists) and exported to a publicly archived per-study sheet (\texttt{supplementary\_coding\_audit\_45.csv}) at \url{https://github.com/pendekantejeevan760-cpu/Research-articles---review-paper-material}: (1)~\emph{Muscle/EMG control}: \emph{dedicated} (separate EMG channels or quantitative high-frequency EMG regression/sensitivity analysis), \emph{routine ICA/pipeline} (ICLabel, MARA, HAPPE, MADE, or explicit muscle/myogenic artifact rejection), or \emph{not specified}; (2)~\emph{Medication}: \emph{controlled/excluded} (exclusion, washout, or covariate adjustment), \emph{reported only}, or \emph{not specified}; and (3)~\emph{ID/minimally verbal (MV)}: \emph{explicitly included}, \emph{explicitly excluded} (e.g., IQ $>$ 70 cutoff), or \emph{not specified}. Participant recruitment region was coded separately from first-author affiliation region.
+
+\textbf{Human verification vs.\ AI-tool assistance:} The authors read and manually verified every extracted sample size, study classification, effect size, discrepancy, and audit flag across all 45 full-text PDFs/XMLs. An AI assistant (Google Antigravity) was used only to run retrieval scripts, locate candidate text passages, check arithmetic consistency, generate figures, and assist with \LaTeX{} formatting and draft editing under the authors' direction.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig1_taxonomy_rseeg.pdf}
+\caption{Conceptual landscape of resting-state EEG analysis in autism spectrum disorder, connecting (1) acquisition and preprocessing decisions to (2) the seven reviewed analytical modalities ($n=45$, plus underrepresented cross-cutting paradigms) and (3) clinical or translational goals. The bottom strip highlights how physiological mechanisms and artifacts couple features across seemingly distinct modalities.}
+\label{fig:taxonomy}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.99\columnwidth]{fig2_modality_years.pdf}
+\caption{Distribution of the curated 45-study full-text-verified ASD resting-state EEG corpus by issue year (2019--2026, including 2021) and primary analytical modality. Distinct hatch patterns preserve readability in grayscale. Because selection was purposive rather than exhaustive, year counts reflect newest-first retrieval and recent publication growth.}
+\label{fig:years}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\section{Analytical Modalities, Formulations, and Findings}
+\label{sec:modalities}
+Table~\ref{tab:corpus} (split cleanly across Parts~I and~II) catalogs all 45 full-text-verified studies, Table~\ref{tab:interp} translates each modality into plain clinical terms, and Fig.~\ref{fig:samples} compares autistic cohort sizes ($n_{\mathrm{ASD}}$; range 13--280, raw overall median 44, including 10 intervention trials). Applying an explicit deduplication rule collapsing shared public cohorts (5 UK Sheffield + 4 US ACE GENDAAR $\rightarrow$ 38 cohort-instances) leaves the overall median at 44.0 while shifting ML/DL from 44.0 to 64.5 and spectral power from 124.5 to 122.0; additionally collapsing the 8-study Kang/BNU group (31 institutional clusters) yields an overall median of 43.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.99\columnwidth]{fig3_sample_size_by_modality.pdf}
+\caption{Exact autistic participant counts ($n_{\mathrm{ASD}}$, log scale) across all 45 full-text-verified studies, jittered vertically where identical values occur. Circles denote observational/methodological studies; squares denote intervention/RCT/crossover/non-randomized trials ($n=10$); red diamonds mark the five studies reusing the 28-adult UK Sheffield ASD cohort. Solid vertical bars show raw modality medians; dashed blue bars show deduplicated medians collapsing shared Sheffield and GENDAAR cohorts.}
+\label{fig:samples}
+\end{figure}
+
+\subsection{Spectral Power and Peak Alpha Frequency ($n=8$)}
+Spectral analysis estimates power spectral density $P(f)$ via Welch or multitaper Fourier transforms across canonical bands---delta ($\sim$1--4\,Hz), theta ($\sim$4--8\,Hz), alpha ($\sim$8--13\,Hz), beta ($\sim$13--30\,Hz), and gamma ($>$30\,Hz)---and summarizes alpha maturation using the center-of-gravity peak alpha frequency (PAF):
+\begin{equation}
+\mathrm{PAF} = \frac{\sum_{f=f_1}^{f_2} f \, P(f)}{\sum_{f=f_1}^{f_2} P(f)},
+\label{eq:paf}
+\end{equation}
+typically integrated over $[f_1, f_2] = [7, 13]\,\mathrm{Hz}$ (or age-adjusted alpha bounds); because raw $P(f)$ biases center-of-gravity PAF downward under a steep $1/f$ slope, modern pipelines increasingly compute PAF from aperiodic-subtracted spectra or use the periodic Gaussian peak center $\mu_{\alpha}$ in Eq.~\eqref{eq:fooof}. Large-cohort and multimodal studies clarify why age, sex, and language profile dominate spectral findings:
+\begin{itemize}
+\item \emph{Developmental and sex-by-diagnosis alpha patterns:} In a sex-balanced ACE GENDAAR youth sample (131 autistic, 119 non-autistic; 8--18\,yr; 128-ch, 500\,Hz), Seczon et al.~\cite{seczon2026alpha} documented steep age-related alpha declines and higher alpha in males; adjusted comparisons showed modestly lower alpha power (negative normative $w$-score shift reaching significance in males) without direct Sensory Profile links. In an overlapping GENDAAR cohort ($N=280$: 142 autistic [61F/81M], 138 non-autistic [68F/70M]; 8--17\,yr; 128-ch, 500\,Hz, EO), Neuhaus et al.~\cite{neuhaus2021youth} revealed sex-by-diagnosis interactions linking rs-EEG power to phenotype profiles (ADOS-2, SRS-2, Vineland-II), underscoring why male-dominated samples distort biomarkers. Conversely, in adults (29 autistic, 23 non-autistic), Murray et al.~\cite{murray2025alpha} reported \emph{higher} alpha amplitude linked to cortical volume and sensory behaviors, illustrating developmental reversals.
+\item \emph{Gamma, language, and cognition:} Analyzing 1,597 EEGs across four timepoints in the Autism Biomarkers Consortium for Clinical Trials (ABC-CT; 280 autistic [65 female, 23.2\%], 119 non-autistic; 6.0--11.5\,yr; 128-ch, 1000\,Hz), Arutiunian et al.~\cite{arutiunian2026gamma} linked elevated resting gamma power to lower nonverbal IQ (NVIQ) and face memory. Latr\`eche et al.~\cite{latreche2026lang} tracked 122 autistic and 66 non-autistic young children (1.6--6.0\,yr) watching a silent cartoon and found elevated delta/theta/beta/gamma power, with gamma highest in minimally verbal children and following a quadratic trajectory around phrase-speech acquisition.
+\item \emph{Sensory reactivity, neurochemistry, and neurofeedback:} In 127 autistic youths (5--17\,yr; sensory subset $n=57$), Chaudet et al.~\cite{chaudet2026beta} linked beta power to sensory hypo-/hypersensitivity alongside an exploratory temporal-gamma link to restricted and repetitive behaviors (RRBs). Combining eyes-open rs-EEG with magnetic resonance spectroscopy (31 autistic, 31 NVIQ-matched non-autistic youths), Pierce et al.~\cite{miao2021mrs} related resting alpha and GABAergic metrics to sensory processing ($\eta_p^2=0.08$). In a slow cortical potential neurofeedback RCT (21 active vs.\ 20 treatment-as-usual adolescents; 19-ch, 128\,Hz), Auer et al.~\cite{auer2025nfb} reported increased alpha and reduced delta tracking affect changes.
+\end{itemize}
+\emph{Muscle/EMG artifact nuance:} Scalp, jaw, and neck myogenic activity peaks across $>$20--100\,Hz and is elevated in pediatric and minimally verbal cohorts. Under our three-tier operational audit, 2 of 8 spectral studies explicitly documented routine ICA or pipeline muscle-component rejection \cite{arutiunian2026gamma,chaudet2026beta}, whereas \emph{0 of 8} used dedicated EMG channels or quantitative high-frequency EMG sensitivity analysis. Related comparative work against Fragile~X syndrome indicates that lower PAF tracks NVIQ more strongly than categorical ASD status alone \cite{proteau2024fxs}.
+
+\emph{Bottom line:} Resting spectral power is developmentally labile and strongly moderated by age, sex, and language/NVIQ profile; high-frequency gamma findings require separating broadband slope and verifying quantitative muscle-artifact control beyond routine ICA alone.
+
+\subsection{Aperiodic ($1/f$) Activity and E/I Balance Proxies ($n=7$)}
+To disentangle narrowband oscillations from broadband arrhythmic activity, modern spectral parameterization (FOOOF/specparam) \cite{donoghue2020fooof} models log power spectra as a sum of an aperiodic background and Gaussian periodic peaks:
+\begin{equation}
+\begin{aligned}
+\log_{10} P(f) &= b - \log_{10}\!\left(k + f^{\chi}\right) \\
+&\quad + \sum_{m=1}^{M} a_m \exp\!\left(-\frac{(f-\mu_m)^2}{2\sigma_m^2}\right),
+\end{aligned}
+\label{eq:fooof}
+\end{equation}
+where $b$ is the broadband offset, $\chi$ is the aperiodic exponent (negative slope), $k$ is an optional knee parameter, and $(a_m, \mu_m, \sigma_m)$ parameterize oscillatory peaks. Building on biophysical modeling linking flatter slopes ($\chi$) to higher synaptic excitation/inhibition (E/I) ratio \cite{gao2017aperiodic} and scale-free neurodynamics \cite{he2014scalefree}, critical-dynamics methods estimate functional E/I ($\mathrm{fE/I}$) from the correlation between windowed mean amplitude $W_{\mathrm{amp}}$ and the \emph{amplitude-normalized} detrended fluctuation function $W_{nF(t)}$ \cite{bruining2020fei}:
+\begin{equation}
+\mathrm{fE/I} = 1 - r\!\left(W_{\mathrm{amp}},\, W_{nF(t)}\right),
+\label{eq:fei}
+\end{equation}
+where $\mathrm{fE/I}\approx 1$ indicates balanced critical dynamics, $<1$ inhibition-dominated, and $>1$ excitation-dominated activity. Crucially, $\mathrm{fE/I}$ is only interpretable when the underlying \emph{DFA exponent exceeds $\sim$0.6}, confirming genuine long-range temporal correlations; otherwise the estimator collapses toward noise near 1.0 \cite{bruining2020fei}.
+\begin{itemize}
+\item \emph{Development and phenotype:} In preschoolers (64 autistic, 64 non-autistic; 2--6\,yr), Chen et al.~\cite{chen2026aperiodic} observed higher aperiodic offset (without slope differences) and lower alpha peak amplitude specifically in language-impaired autistic children. In infants followed from 12--14 to 36\,mo ($N=156$: 21 ASD, 135 non-ASD), Chung et al.~\cite{chung2025rrb} found flatter infant $1/f$ exponents predicted steeper RRB trajectories. In adolescents/adults (63 autistic, 53 non-autistic; 19-ch), Chien et al.~\cite{chien2026aperiodic} reported flatter $1/f$ slope ($d=0.50$) and smaller offset correlated with Autism-Spectrum Quotient (AQ) scores, low sensory registration, and working-memory difficulty.
+\item \emph{Biological and EEG heterogeneity:} Analyzing 164 autistic and 146 non-autistic youths from the \emph{ACE GENDAAR} network (128-ch, 500\,Hz, EO), Arutiunian et al.~\cite{arutiunian2026eisub} identified three E/I subtypes (``typical,'' $E>I$, and $E<I$) exhibiting divergent clinical traits and prenatal ($E<I$) versus postnatal ($E>I$) copy-number-variant profiles. Chan et al.~\cite{chan2024fei} (53 autistic, 30 non-autistic; 300\,Hz) showed that elevated theta $\mathrm{fE/I}$ appeared \emph{only} among autistic participants with visually normal background EEG ($n=31$) and not those with visually abnormal EEG ($n=22$; 41.5\%), highlighting a major hidden confound in unscreened clinical cohorts.
+\item \emph{Pharmacological target engagement:} In a double-blind crossover challenge (15 autistic, 25 non-autistic adults; 64-ch, 5\,kHz), the GABA$_{\mathrm{B}}$ agonist arbaclofen (30\,mg) steepened the $1/f$ exponent across both groups ($d=0.371$, $p=0.024$), while 15\,mg diverged in sign between autistic ($d=0.218$) and non-autistic ($d=0.271$) adults \cite{ellis2026arbaclofen}. In a double-blind bumetanide RCT (92 randomized, 82 analyzed: 42 active, 40 placebo; 7--15\,yr; 64-ch, 2048\,Hz, EC), Juarez-Martinez et al.~\cite{juarez2023bumetanide} observed increased alpha power and \emph{increased} $\mathrm{fE/I}$ on active drug---an apparent paradox resolved by baseline status: autistic participants with low, inhibition-dominated baseline ratios ($\mathrm{fE/I}<1$) shifted \emph{toward} critical balance ($\approx 1.0$) rather than monotonically toward hyper-excitation. Baseline EEG plus RBS-R predicted medium-to-high responders.
+\end{itemize}
+Aperiodic estimates depend heavily on fitting frequency range, knee inclusion, goodness-of-fit ($R^2$), arousal state, skull conductivity, and muscle contamination \cite{donoghue2020fooof,he2014scalefree}; \emph{in silico} platforms such as \emph{Neuron ASD} \cite{alvarado2026neuronasd} remain hypothesis-generating pending prospective trial validation.
+
+\emph{Bottom line:} Separating $1/f$ background from oscillations reveals biologically plausible E/I subtypes and drug target engagement, yet group-mean slopes mask opposing $E>I$ and $E<I$ subgroups and depend on fit range, DFA validity thresholds, and background EEG anomalies.
+
+\subsection{Signal Complexity and Entropy ($n=5$)}
+Following Costa et al.~\cite{costa2002mse}, multiscale entropy (MSE) quantifies temporal irregularity across coarse-graining scales $\tau$ by evaluating sample entropy on scale-averaged series $y^{(\tau)}$:
+\begin{equation}
+S_E(m, r, \tau) = -\ln\!\left(\frac{A_m^{(\tau)}(r)}{B_m^{(\tau)}(r)}\right),
+\label{eq:mse}
+\end{equation}
+where $B_m^{(\tau)}$ and $A_m^{(\tau)}$ count matching template vectors of length $m$ and $m+1$ within tolerance $r$, alongside Lempel--Ziv complexity (LZC), approximate entropy, and Tsallis/R\'enyi entropy, building on early infant-risk applications \cite{bosl2011complexity}.
+\begin{itemize}
+\item Across 186 children (3--11\,yr; 80 autistic, 106 non-autistic; BNU, 128-ch with 61 analyzed, 1000\,Hz), Han et al.~\cite{han2026complexity} found \emph{higher} MSE across scales---largest in preschool years---with a blunted age-related increase relative to non-autistic peers.
+\item Conversely, Angulo-Ruiz et al.~\cite{anguloruiz2023lin} (14 autistic, 18 non-autistic; 5--11\,yr; 19-ch, 1024\,Hz) reported \emph{lower} MSE alongside elevated high-beta/gamma PSD and trial variability ($\eta_p^2=0.18$--0.25), while Tenev et al.~\cite{tenev2025entropy} (49 autistic, 39 non-autistic; 19-ch, 250\,Hz) found \emph{higher} Tsallis/R\'enyi entropy yet \emph{lower} LZC and brain rate.
+\item Kang et al.~\cite{kang2019entropy} (43 autistic, 43 non-autistic; 4--8\,yr; 128-ch) demonstrated that sensitivity across four entropy definitions migrated from frontal/central to occipital electrodes with age. In a sham-controlled bilateral cerebellar anodal tDCS RCT (36 children, 4--14\,yr; 64-ch, 500\,Hz), Hadoush and Hadoush~\cite{hadoush2023tdcs} reported increased right-frontal approximate entropy ($d=0.70$--0.92).
+\end{itemize}
+Because fine-scale entropy rises mathematically with broadband high-frequency variance and noise, divergent ASD-vs.-TD directions reflect interactions among estimator family, coarse-graining scale, tolerance $r$, epoch length, and preprocessing residuals.
+
+\emph{Bottom line:} ``Complexity'' is not a single scalar property; between-group directions invert across ages, preprocessing choices, and entropy definitions, making within-subject longitudinal and trial tracking more defensible than static case--control claims.
+
+\subsection{EEG Microstates ($n=5$)}
+Microstate analysis segments resting scalp topographies into brief ($\sim$60--120\,ms) quasi-stable global maps (canonical classes A--D, extended to E--G) clustered at peaks of global field power (GFP) across $N_c$ channels \cite{wei2025microstates}:
+\begin{equation}
+\mathrm{GFP}(t) = \sqrt{\frac{1}{N_c}\sum_{i=1}^{N_c}\left(v_i(t) - \bar{v}(t)\right)^2},
+\label{eq:gfp}
+\end{equation}
+where $v_i(t)$ is the potential at electrode $i$ and $\bar{v}(t)$ is the instantaneous spatial mean, summarizing map duration, occurrence, coverage, global explained variance (GEV), and transition syntax.
+\begin{itemize}
+\item In adults, Das et al.~\cite{das2024micro_alpha} (30 autistic, 30 non-autistic; mean 29\,yr; 64-ch, 1000\,Hz, eyes-closed alpha) reported reduced microstate C across metrics ($\eta_p^2=0.085$, $p=0.028$), though RAADS-R associations did not survive Bonferroni correction. Garcia-Vite et al.~\cite{garciavite2026micro} applied a 7-class (A--G) model combining the \emph{public 28-adult UK Sheffield ASD dataset} released by Dickinson, Jeste, and Milne~\cite{dickinson2022sheffield} (12F/16M, 18--67\,yr) with 21 high-AQ and 19 low-AQ non-autistic adults recruited in Essex, UK (25-ch interpolated, 512\,Hz, EC), finding shorter, more frequent episodes and lower C in ASD, with states E/G scaling dimensionally across AQ traits.
+\item In children and adolescents (full-text $n=39$ autistic, 48 non-autistic; 64-ch BioSemi, 256\,Hz), Takarae et al.~\cite{takarae2022micro} likewise observed lower microstate C occurrence/GEV, higher state G, and blunted age and alpha-power coupling of state C.
+\item Nagabhushan Kalburgi et al.~\cite{kalburgi2020micro} (13 autistic, 13 non-autistic; 128-ch, 1000\,Hz downsampled to 125\,Hz) demonstrated acute eye-state dependence: longer, rarer microstate C appeared primarily during \emph{eyes-closed} rather than eyes-open rest. In a 5-week DLPFC tDCS trial (52 autistic children: 26 active, 26 sham control; 128-ch, 1000\,Hz), Kang et al.~\cite{kang2026micro_tdcs} observed increased A/B occurrence and shorter C/D duration tracking ABC/SRS score changes, \emph{explicitly noting in their limitations that the study was open-label, risking observer bias on behavioral outcomes}.
+\end{itemize}
+
+\emph{Bottom line:} Reduced or altered microstate C is the most recurring motif across ages, yet maps, durations, and transition counts depend strongly on eye state, band-pass filtering, class count (4 vs.\ 7), and alpha power---and adult findings partially share the same 28-person UK Sheffield ASD cohort \cite{dickinson2022sheffield}.
+
+\subsection{Undirected Functional Connectivity and Graph Topology ($n=5$)}
+Undirected FC quantifies statistical coupling across sensors or reconstructed sources using coherence, phase-locking value (PLV), phase-lag index (PLI), weighted PLI (wPLI), or high-order correlation-of-correlations (HOFC), summarized via graph metrics (clustering, characteristic path length, global/local efficiency). To suppress instantaneous zero-lag volume-conduction mixing, the standard wPLI estimator introduced by Vinck et al.~\cite{vinck2011wpli} weights imaginary cross-spectral signs by magnitude:
+\begin{equation}
+\mathrm{wPLI}_{xy}(f) = \frac{\left|\mathbb{E}\!\left\{\operatorname{Im}\!\left(S_{xy}(f)\right)\right\}\right|}{\mathbb{E}\!\left\{\left|\operatorname{Im}\!\left(S_{xy}(f)\right)\right|\right\}},
+\label{eq:wpli}
+\end{equation}
+where $S_{xy}(f)$ is the cross-spectrum between channels $x$ and $y$ (note that a debiased squared variant is typically applied in practice to correct positive finite-sample bias \cite{vinck2011wpli}).
+\begin{itemize}
+\item \emph{Lifespan source-localized cohort:} In the multisite EU-AIMS LEAP cohort ($N=344$: 184 autistic, 160 non-autistic; source-localized rs-EEG, setup cross-referenced to prior LEAP protocol paper), de Jonge et al.~\cite{dejonge2026leap} reported lower alpha global efficiency in autistic \emph{adolescents} and lower alpha clustering/small-worldness in autistic \emph{adults}, with \emph{no} significant differences among children.
+\item \emph{Multiscale and dynamical features:} In preschoolers (mean 4.4\,yr; 128-ch, 1000\,Hz), Kang et al.~\cite{kang2026lofchofc} reported lower theta/alpha/beta and higher delta low-order FC (LOFC), higher delta/theta/alpha HOFC, lower clustering/efficiency, and altered state entropy. \emph{Full-text discrepancy:} the abstract states $n=32$ per group whereas Methods~2.1 reports $n=56$ recruited per group (46M/10F ASD). In young adults (19 autistic, 23 non-autistic; 19-ch, 500\,Hz), Ahn et al.~\cite{ahn2025lyap} paired graph efficiency with nonlinear Lyapunov exponents, finding higher instability and lower PLI/efficiency during EO rest that regularized on eye closure.
+\item \emph{Pharmacological and neuromodulation trials:} In a double-blind 12-week oral cannabidiol (CBD) crossover trial ($n=18$ paired EO rs-EEG; 5--12\,yr; 64-ch, 1000\,Hz), Parrella et al.~\cite{parrella2026cbd} found increased right fronto-parietal (F4--P8) beta connectivity ($p_{\mathrm{FDR}}=0.022$) versus null change on placebo. In 44 young children ($M=5.76\pm 1.92$\,yr) with ASD and co-occurring intellectual disability randomized to active vs.\ sham 1\,Hz DLPFC rTMS, Kang et al.~\cite{kang2026rtms_id} reported reduced delta hyper-connectivity and delta--beta cross-frequency coupling (CFC) alongside rising alpha efficiency tracking ABC improvements.
+\end{itemize}
+Average referencing introduces distortion below $\sim$32--64 electrodes (invalidating assumptions on 19-channel clinical montages), phase-based metrics bias upward with short epochs, and automated classifiers such as ICLabel \cite{piontonachini2019iclabel} were trained mainly on adult data, warranting caution in pediatric recordings.
+
+\emph{Bottom line:} Large multisite cohorts show subtle, age-specific alpha graph differences rather than universal under-connectivity; sensor-space FC remains heavily conditioned by montage density, reference choice, epoch length, and volume conduction.
+
+\subsection{Directed Functional Connectivity ($n=6$)}
+Following standard neuroimaging taxonomy, we use \emph{directed functional connectivity}---not \emph{effective connectivity}, which strictly requires generative causal models of hidden neuronal states (e.g., dynamic causal modeling)---to describe predictive directional flow estimated from scalp time series via multivariate autoregressive (MVAR) models, directed transfer function (DTF), or model-free transfer entropy (TE) and phase transfer entropy (PTE). For a $P$-order MVAR model $X(t) = \sum_{p=1}^{P} A_p X(t-p) + \epsilon(t)$ with spectral transfer matrix $H(f) = \left(I - \sum_{p=1}^P A_p e^{-i2\pi f p / f_s}\right)^{-1}$, Kami\'nski and Blinowska~\cite{kaminski1991dtf} define the \emph{squared normalized} DTF from node $j$ to $i$:
+\begin{equation}
+\gamma^2_{j \to i}(f) = \frac{|H_{ij}(f)|^2}{\sum_{k} |H_{ik}(f)|^2}.
+\label{eq:dtf}
+\end{equation}
+\begin{itemize}
+\item Across 89 autistic and 90 non-autistic children (3--10\,yr; 128-ch, 1000\,Hz), Geng et al.~\cite{geng2023effconn} observed simultaneous local wPLI hyper-connectivity and lower interhemispheric DTF. Tiawongsuwan et al.~\cite{tiawongsuwan2025te} (35 ASD Level~1, 35 non-autistic; 5--12\,yr; 19-ch, 250\,Hz; vol.\ 16, 2026; published online Dec.\ 1, 2025) reported disrupted TE and atypical occipital alpha/PAF maturation.
+\item Three intervention studies examined directional plasticity: Kang et al.~\cite{kang2022dtf_rtms} (30 autistic, 26 non-autistic; 18-session rTMS RCT) found lower frontal/temporal and higher midline DTF shifting in alpha/gamma post-rTMS; Kang et al.~\cite{kang2025tdcs_pte} (24 autistic, 24 non-autistic; case--control plus tDCS) observed elevated delta/theta/alpha and reduced beta PTE attenuated by tDCS; and Mansourjozan et al.~\cite{mansourjozan2026hippo} (48 autistic, 9--12\,yr; non-randomized hippotherapy vs.\ waitlist) reported executive-function gains alongside frontal connectivity stabilization, without an individual-level EEG--behavior correlation.
+\item Directly testing metric interchangeability, Sarmukadam et al.~\cite{sarmukadam2020compare} applied coherence, debiased wPLI, PLV, phase-slope index, and Granger causality to the \emph{same} 41 autistic boys (40-ch, 1000\,Hz, EO/EC) and documented \emph{low inter-metric agreement}. Extensions addressing zero-lag DTF bias \cite{salehi2022ddtf}, dual-Kalman source-space tracking \cite{rajabioun2020kalman}, source-space coherence \cite{coben2014mixed}, and rTMS case monitoring \cite{aydin2025rtms} underscore the necessity of volume-conduction controls.
+\end{itemize}
+
+\emph{Bottom line:} Directed scalp estimators capture informative longitudinal and intervention-linked asymmetries, yet show low inter-metric convergence and measure predictive lag rather than true synaptic causality.
+
+\subsection{Machine Learning, Deep Learning, and Feature Fusion ($n=9$)}
+Supervised and self-supervised models optimize a regularized empirical risk objective mapping EEG features or raw signals $\mathbf{x}_i$ to diagnostic labels or continuous clinical targets $y_i$:
+\begin{equation}
+\min_{\theta} \; \frac{1}{N}\sum_{i=1}^{N} \mathcal{L}\!\left(y_i,\, f_{\theta}(\mathbf{x}_i)\right) + \lambda \, \mathcal{R}(\theta),
+\label{eq:ml}
+\end{equation}
+where $\mathcal{L}$ is a task loss, $f_{\theta}$ is a classical or neural architecture (e.g., SVM, random forest, graph convolutional network, CNN--LSTM), and $\lambda\mathcal{R}(\theta)$ penalizes model complexity \cite{li2024mlreview,martelli2026xai}.
+\begin{itemize}
+\item \emph{Reproducibility-first modeling:} On 224 autistic and 69 non-autistic children (36--96\,mo; 128-ch, 1000\,Hz), Carson et al.~\cite{carson2024repro} showed that optimizing accuracy alone yielded unstable weights, whereas jointly optimizing \emph{reproducibility and generalization} isolated consistent posterior gamma power and connectivity markers.
+\item \emph{End-to-end deep learning and IEEE engineering venues:} Hu et al.~\cite{tnsre2024gcnn} (\emph{IEEE TNSRE} 2024) applied a Regional-Asymmetric Adaptive Graph Convolutional Network (RAGNN) to 45 autistic and 45 non-autistic preschoolers (3--6\,yr; BNU, 128-ch, 1000\,Hz) under \emph{subject-independent cross-validation}, reporting AUC = 0.929 (ROC Fig.~8, exceeding TSception 0.898, EEGNet 0.855, and ST-GCN 0.631), 2.77\% missed rate, and 97\% NPV. Gao et al.~\cite{neunet2025selftrain} (\emph{Neural Networks} 2025) trained a self-training multi-task network (STEM) on 84 autistic and 91 non-autistic children (2--7\,yr; 8-ch, 1000\,Hz; 88.33\% acc., F1 = 87.24\%) and evaluated it on an \emph{independent cross-dataset cohort} (20 autistic, 20 non-autistic; 86.11\% adapted). Xu et al.~\cite{xu2024cnnlstm} (\emph{CMPB} 2024) combined FC time-series maps, DCGAN augmentation, and CNN--LSTM on 97 autistic and 92 non-autistic US ACE GENDAAR youths (128-ch, 500\,Hz), reporting 81.08\% rest versus 74.55\% task accuracy (5-fold CV).
+\item \emph{Small-sample feature fusion and Sheffield reuse:} Kang et al.~\cite{kang2026gsngc} (44 autistic, 44 non-autistic; mean 5.5\,yr) fused LZC, individualized bands, and nonlinear Granger features for 89.2\% SVM accuracy. \emph{Four} separate ML/DL papers reuse the \emph{exact same 28-vs-28 adult UK Sheffield dataset} \cite{dickinson2022sheffield} (five total with Garcia-Vite et al.~\cite{garciavite2026micro}): Das et al.~\cite{das2025embc} (\emph{IEEE EMBC} 2025; 1-s scalogram + EfficientNet-B2 + CBAM attention: 84\% acc., AUC = 0.89), Kuriyakose and Gowsalya~M~\cite{kuriyakose2026xai} (XGBoost/SHAP microstates: 80.87\%, 10-fold CV), Kuriyakose and Gowsalya~M~\cite{kuriyakose2026hmm} (stacked RF with HMM microstate dynamics: 96.3\% GroupKFold CV), and Hafeez et al.~\cite{hafeez2026massive} (HCTSA massive feature extraction, downsampled $512\!\rightarrow\!256$\,Hz: 100\% acc.\ on $N=56$ with $\ge$50 features). Crucially, full-text inspection of Hafeez et al.\ (\S2.4--\S2.5) shows hybrid feature selection on all 225,536 features $\times$ 56 participants occurred \emph{prior to} stratified 5-fold CV---a textbook source of optimistic leakage that the authors partially acknowledge by flagging the need for external validation.
+\end{itemize}
+
+\emph{Bottom line:} Real progress in DL comes from subject-independent splits, cross-dataset tests, and reproducibility regularization \cite{carson2024repro,tnsre2024gcnn,neunet2025selftrain}, whereas near-perfect accuracies on the repeatedly mined 28-adult UK Sheffield cohort reflect small-sample variance, leakage risk, and absent external validation.
+
+\subsection{Cross-Modality Signal Coupling and Underrepresented Paradigms}
+Treating these seven modalities as isolated silos obscures their shared mathematical substrate (Fig.~\ref{fig:taxonomy}, bottom). A flatter aperiodic $1/f$ slope ($\chi$) simultaneously elevates \emph{relative} beta/gamma band power, boosts fine-scale entropy by raising high-frequency variance, and accelerates microstate switching \cite{donoghue2020fooof,he2014scalefree}. Rising developmental PAF strengthens microstate C stability and alpha-band graph efficiency. Conversely, residual myogenic noise and volume conduction propagate jointly into gamma power, fine-scale complexity, zero-lag FC, DTF, and spurious ML features.
+
+Four major rs-EEG paradigms remain underrepresented relative to static sensor-space summaries: (i) \emph{cross-frequency coupling / phase--amplitude coupling (PAC)}, appearing only as a secondary trial outcome here \cite{kang2026rtms_id}; (ii) \emph{dynamic FC and hidden Markov model (HMM) brain states}, explored sparingly \cite{kang2026lofchofc,kuriyakose2026hmm}; (iii) \emph{anatomically constrained source-space reconstruction}, rare despite mitigating volume conduction \cite{dejonge2026leap,coben2014mixed,rajabioun2020kalman}; and (iv) \emph{large-scale self-supervised EEG foundation models} pretrained on diverse developmental cohorts.
+
+% ---------------------- TABLE I PART 1 ----------------------
+\begin{table*}[!t]
+\caption{Full-Text-Verified ASD Resting-State EEG Studies ($n=45$, 2019--2026) --- Part~I: Spectral, Aperiodic/E-I, and Complexity ($n=20$; All \texttt{[FT]})}
+\label{tab:corpus}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{2.65cm}
+>{\raggedright\arraybackslash}p{2.05cm}
+>{\raggedright\arraybackslash}p{2.25cm}
+>{\raggedright\arraybackslash}p{2.80cm}
+>{\raggedright\arraybackslash}p{1.55cm}
+>{\raggedright\arraybackslash}p{5.40cm}@{}}
+\hline
+Study [Ref.] & Primary (Sec.) & $n_{\mathrm{ASD}}/n_{\mathrm{TD}}$ (Cohort) & Age / Setup & Design & Key full-text-verified finding / note \\
+\hline
+Seczon et al.\ 2026~\cite{seczon2026alpha} & Spectral (Aper./$w$) & 131/119 (GENDAAR) & 8--18 yr; EO/EC, 128ch, 500 Hz & Cross-sect. & Lower $\alpha$ power; male normative $w$-shift; null Sensory Profile link \\
+Arutiunian et al.\ 2026~\cite{arutiunian2026gamma} & Spectral (E/I) & 280/119 (ABC-CT) & 6--11.5 yr; EO, 128ch, 1000 Hz & Long.\ (4 TP) & Higher $\gamma$ linked to lower NVIQ \& face memory (1,597 EEGs; 23.2\% F) \\
+Latr\`eche et al.\ 2026~\cite{latreche2026lang} & Spectral & 122/66 (Geneva) & 1.6--6 yr; EO, 128ch, 1000 Hz & Longit. & Higher $\delta/\theta/\beta/\gamma$; $\gamma$ peaked in MV ASD, quadratic w/ speech \\
+Chaudet et al.\ 2026~\cite{chaudet2026beta} & Spectral & 127/0 & 5--17 yr; EO/EC, 128ch, 1000 Hz & ASD-only & $\beta$ correlated w/ sensory reactivity ($n=57$); $\gamma$--RRB exploratory \\
+Murray et al.\ 2025~\cite{murray2025alpha} & Spectral & 29/23 & Adults; EO/EC, 128ch, 250 Hz & Cross-sect. & Higher $\alpha$ amp.\ in autistic adults; cortical vol.\ \& sensory links \\
+Auer et al.\ 2025~\cite{auer2025nfb} & Spectral & 41/0 & Adol.; EO/EC, 19ch, 128 Hz & RCT (NFB) & SCP-NFB raised $\alpha$ \& lowered $\delta$, tracking affect (21 vs.\ 20) \\
+Neuhaus et al.\ 2021~\cite{neuhaus2021youth} & Spectral (Sex) & 142/138 (GENDAAR) & 8--17 yr; EO, 128ch, 500 Hz & Cross-sect. & Sex-by-diagnosis rs-EEG power links (47\% F; 61F/81M ASD) \\
+Pierce et al.\ 2021~\cite{miao2021mrs} & Spectral (MRS) & 31/31 & Child./adol.; EO, 128ch, 500 Hz & +MRS & Sensory--$\alpha$/GABA links in NVIQ-matched ASD ($\eta_p^2=0.08$) \\
+\hline
+Chen et al.\ 2026~\cite{chen2026aperiodic} & Aperiodic (Spec.) & 64/64 & 2--6 yr; EO, 128ch, 1000 Hz & Cross-sect. & Higher $1/f$ offset; lower $\alpha$ peak in language-impaired subgroup \\
+Arutiunian et al.\ 2026~\cite{arutiunian2026eisub} & Aperiodic (CNV) & 164/146 (GENDAAR) & Youths; EO, 128ch, 500 Hz & +CNV & Three E/I subtypes (typ., $E>I$, $E<I$) w/ distinct clinical/CNV profiles \\
+Chien et al.\ 2026~\cite{chien2026aperiodic} & Aperiodic & 63/53 & Adol./ad.; EO/EC, 19ch, 500 Hz & Cross-sect. & Flatter $1/f$ slope ($d=0.50$); exp.\ linked to AQ, low reg., WM \\
+Ellis et al.\ 2026~\cite{ellis2026arbaclofen} & Aperiodic & 15/25 & Adults; EO/EC, 64ch, 5 kHz & DB Cross. & 30 mg arbaclofen steepened $1/f$ ($d=0.371$); 15 mg diverged \\
+Chung et al.\ 2025~\cite{chung2025rrb} & Aperiodic & 21/135 & 12--36 mo; EO, 128ch, 500 Hz & Longit. & Lower infant $1/f$ exponent predicted steeper RRB trajectory \\
+Chan et al.\ 2024~\cite{chan2024fei} & Aperiodic & 53/30 & M=17 yr; EO/EC, 19ch, 300 Hz & Cross-sect. & Higher $\theta$ fE/I only w/ normal EEG ($n=31$ vs.\ 22 [41.5\%] abn.) \\
+Juarez-Martinez 2023~\cite{juarez2023bumetanide} & Aperiodic (ML) & 82/0 & 7--15 yr; EC, 64ch, 2048 Hz & DB RCT & Bumetanide shifted $\alpha$ \& fE/I $\rightarrow$ 1.0 (42/40); pred.\ responders \\
+\hline
+Han et al.\ 2026~\cite{han2026complexity} & Complexity & 80/106 (BNU other) & 3--11 yr; EO, 128ch(61), 1000 Hz & Cross-sect. & Higher MSE (strongest preschool); blunted age increase in ASD \\
+Tenev et al.\ 2025~\cite{tenev2025entropy} & Complexity (Spec.) & 49/39 & Children; NR state, 19ch, 250 Hz & Cross-sect. & Lower brain rate \& LZC; higher Tsallis/R\'enyi entropy in ASD \\
+Angulo-Ruiz 2023~\cite{anguloruiz2023lin} & Complexity (Spec.) & 14/18 & 5--11 yr; EO, 19ch, 1024 Hz & Cross-sect. & Higher high-$\beta/\gamma$ PSD \& CV, lower MSE ($\eta_p^2=0.18$--0.25) \\
+Hadoush \& Hadoush 2023~\cite{hadoush2023tdcs} & Complexity & 36/0 & 4--14 yr; NR state, 64ch, 500 Hz & RCT (tDCS) & Cerebellar tDCS raised right-frontal ApxEnt ($d=0.70$--0.92) \\
+Kang et al.\ 2019~\cite{kang2019entropy} & Complexity & 43/43 (Kang/BNU) & 4--8 yr; EO, 128ch, 1000 Hz & Cross-sect. & Age-/region-dependent sensitivity across 4 entropy metrics \\
+\hline
+\multicolumn{6}{@{}p{17.2cm}@{}}{\scriptsize NR = not reported in source text; MV = minimally verbal; DB = double-blind; Cross.\ = crossover; BNU = Beijing Normal University ecosystem.}
+\end{tabular}
+\end{table*}
+
+% ---------------------- TABLE I PART 2 ----------------------
+\begin{table*}[!t]
+\addtocounter{table}{-1}
+\renewcommand{\theHtable}{\thetable.part2}
+\caption{(Continued) --- Part~II: Microstates, Undirected FC/Graph, Directed FC, and ML/DL ($n=25$; All \texttt{[FT]})}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{2.65cm}
+>{\raggedright\arraybackslash}p{2.05cm}
+>{\raggedright\arraybackslash}p{2.25cm}
+>{\raggedright\arraybackslash}p{2.80cm}
+>{\raggedright\arraybackslash}p{1.55cm}
+>{\raggedright\arraybackslash}p{5.40cm}@{}}
+\hline
+Study [Ref.] & Primary (Sec.) & $n_{\mathrm{ASD}}/n_{\mathrm{TD}}$ (Cohort) & Age / Setup & Design & Key full-text-verified finding / note \\
+\hline
+Kang et al.\ 2026~\cite{kang2026micro_tdcs} & Microstates (FC) & 52/0 (Kang/BNU) & Children; EO, 128ch, 1000 Hz & Open RCT & DLPFC tDCS raised A/B, shortened C/D; open-label bias noted \\
+Garcia-Vite 2026~\cite{garciavite2026micro} & Microstates & 28/40 (Sheffield) & 18--67 yr ASD; EC, 25ch, 512 Hz & 3-grp (AQ) & Shorter microstates \& lower C (UK Sheffield); E/G scaled w/ AQ \\
+Das et al.\ 2024~\cite{das2024micro_alpha} & Microstates & 30/30 & M=29 yr; EO/EC, 64ch, 1000 Hz & Cross-sect. & Reduced microstate C ($\eta_p^2=0.085$); RAADS-R null post-Bonf. \\
+Takarae et al.\ 2022~\cite{takarae2022micro} & Microstates & 39/48 & Child./adol.; EO/EC, 64ch, 256 Hz & Cross-sect. & Lower C freq./GEV, higher G; blunted age \& $\alpha$ coupling of C \\
+Nagabhushan Kalburgi 2020~\cite{kalburgi2020micro} & Microstates & 13/13 & Children; EO/EC, 128ch, 1000 Hz & EO/EC & Longer/rarer state C mainly in EC rest (ds 125 Hz) \\
+\hline
+de Jonge et al.\ 2026~\cite{dejonge2026leap} & FC / Graph (Source) & 184/160 (LEAP) & Child--ad.; EO/EC, NR ch/fs & Cross-sect. & Lower $\alpha$ glob.\ eff.\ (adol.) \& clustering (adults); null in children \\
+Parrella et al.\ 2026~\cite{parrella2026cbd} & FC / Graph & 18/0 & 5--12 yr; EO, 64ch, 1000 Hz & DB Cross. & 12-wk oral CBD raised F4--P8 $\beta$ FC ($p_{\mathrm{FDR}}=0.022$); placebo null \\
+Kang et al.\ 2026~\cite{kang2026lofchofc} & FC / Graph (dFC) & 56/56$^a$ (Kang/BNU) & M=4.4 yr; EO, 128ch, 1000 Hz & Cross-sect. & Lower $\theta/\alpha/\beta$ LOFC, higher $\delta$ LOFC \& HOFC; lower eff. \\
+Kang et al.\ 2026~\cite{kang2026rtms_id} & FC / Graph (CFC) & 44/0 (Kang/BNU) & M=5.8$\pm$1.9 yr; EO, 128ch, 1000 Hz & RCT (rTMS) & ASD+ID: 1 Hz DLPFC rTMS reduced $\delta$ hyper-FC \& $\delta$--$\beta$ CFC \\
+Ahn et al.\ 2025~\cite{ahn2025lyap} & FC / Graph (Dyn.) & 19/23 & 18--27 yr; EO/EC, 19ch, 500 Hz & EO/EC & Higher Lyapunov exp., lower PLI/eff.\ in EO; EC regularized ASD \\
+\hline
+Mansourjozan 2026~\cite{mansourjozan2026hippo} & Dir.\ FC (Graph) & 48/0 & 9--12 yr; NR state, 19ch, 250 Hz & Non-rand. & Hippotherapy: EF gains + frontal $\delta$/PLI/PTE shift (no corr.) \\
+Tiawongsuwan 2026~\cite{tiawongsuwan2025te} & Dir.\ FC (PAF) & 35/35 & 5--12 yr; EO/EC, 19ch, 250 Hz & Cross-sect. & Disrupted TE \& atypical $\alpha$/PAF maturation (online Dec.\ 2025) \\
+Kang et al.\ 2025~\cite{kang2025tdcs_pte} & Dir.\ FC (Comp.) & 24/24 (Kang/BNU) & M=5.6 yr; EO, 128ch, 1000 Hz & +tDCS & Higher $\delta/\theta/\alpha$, lower $\beta$ PTE; tDCS lowered $\delta/\theta$ PTE \\
+Geng et al.\ 2023~\cite{geng2023effconn} & Dir.\ FC (Graph) & 89/90 (Kang/BNU) & 3--10 yr; EO, 128ch, 1000 Hz & Cross-sect. & Higher local wPLI alongside lower interhemispheric DTF in ASD \\
+Kang et al.\ 2022~\cite{kang2022dtf_rtms} & Dir.\ FC & 30/26 (Kang/BNU) & M=6.4 yr; EO, 128ch, 1000 Hz & RCT (rTMS) & Lower front./temp.\ \& higher midline DTF; $\alpha/\gamma$ shifted post-rTMS \\
+Sarmukadam 2020~\cite{sarmukadam2020compare} & Dir.\ FC (Graph) & 41/0 & 6--18 yr M; EO/EC, 40ch, 1000 Hz & Method & Low agreement across Coh., wPLI, PLV, PSI, \& Granger causality \\
+\hline
+Kang et al.\ 2026~\cite{kang2026gsngc} & ML/DL (Dir.\ FC) & 44/44 (Kang/BNU) & M=5.5 yr; EO, NR ch, 1000 Hz & SVM fus. & LZC + gedBounds + GSNGC graph $\rightarrow$ 89.2\% SVM accuracy \\
+Kuriyakose \& Gowsalya M 2026~\cite{kuriyakose2026hmm} & ML/DL (Micro./HMM) & 28/28 (Sheffield) & 18--68 yr; EC, 19ch, 128 Hz & Stacked RF & HMM+microstate+spatial $\rightarrow$ 96.3\% GroupKFold (UK Sheffield) \\
+Kuriyakose \& Gowsalya M 2026~\cite{kuriyakose2026xai} & ML/DL (Micro./XAI) & 28/28 (Sheffield) & 18--68 yr; EC, NR ch, 128 Hz & XGB/SHAP & Microstate multidomain $\rightarrow$ 80.87\% 10-fold CV (UK Sheffield) \\
+Hafeez et al.\ 2026~\cite{hafeez2026massive} & ML/DL (Comp./XAI) & 28/28 (Sheffield) & 18--68 yr; EC, 32ch, 256 Hz & HCTSA/ML & 100\% acc.\ (FS prior to 5-fold CV; ds 512$\rightarrow$256 Hz, leakage risk) \\
+Gao et al.\ 2025~\cite{neunet2025selftrain} & ML/DL (Self-sup.) & 84/91 & 2--7 yr; NR state, 8ch, 1000 Hz & STEM DL & 88.33\% acc., F1 87.24\% + ext.\ test (20/20: 86.11\% adapted) \\
+Das et al.\ 2025~\cite{das2025embc} & ML/DL (CNN/Att.) & 28/28 (Sheffield) & 18--68 yr; EC, 64ch, 512 Hz & Deep-Fus. & 1-s scalogram+CBAM $\rightarrow$ 84\% acc., AUC 0.89 (UK Sheffield) \\
+Carson et al.\ 2024~\cite{carson2024repro} & ML/DL (Spec./FC) & 224/69 & 36--96 mo; EO, 128ch, 1000 Hz & Reg.\ GLM & Reproducibility-first selection isolated posterior $\gamma$ power/FC \\
+Xu et al.\ 2024~\cite{xu2024cnnlstm} & ML/DL (FC/GAN) & 97/92 (GENDAAR) & 8--17 yr; NR rest, 128ch, 500 Hz & CNN--LSTM & FC maps+DCGAN $\rightarrow$ 81.08\% rest vs.\ 74.55\% task (US GENDAAR) \\
+Hu et al.\ 2024~\cite{tnsre2024gcnn} & ML/DL (GNN) & 45/45 (BNU other) & 3--6 yr; EO, 128ch, 1000 Hz & RAGNN & Subj.-indep.\ CV: AUC 0.929, miss 2.77\%, NPV 97\% \\
+\hline
+\multicolumn{6}{@{}p{17.2cm}@{}}{\scriptsize $^a$Abstract states $n=32$/group while Methods~2.1 states $n=56$/group recruited. Sheffield = UK adult dataset released by Dickinson et al.~\cite{dickinson2022sheffield} (raw 64-ch BioSemi, 2048 Hz; released 512 Hz). ds = downsampled.}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Plain-Language Clinical Interpretation Guide Across Resting-State EEG Modalities in ASD}
+\label{tab:interp}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{2.45cm}
+>{\raggedright\arraybackslash}p{3.15cm}
+>{\raggedright\arraybackslash}p{3.65cm}
+>{\raggedright\arraybackslash}p{3.75cm}
+>{\raggedright\arraybackslash}p{3.55cm}@{}}
+\hline
+Modality & What the feature measures & Common clinical / trait links & Main interpretive pitfalls & Most promising use cases \\
+\hline
+Spectral power \& PAF & Rhythmic power ($\delta$--$\gamma$) and center-of-gravity alpha frequency & Language milestones, NVIQ, sex effects, sensory reactivity, NFB & Conflates broadband $1/f$ slope; 0/8 dedicated EMG sensitivity checks & Longitudinal growth curves, language/NVIQ stratification \\
+Aperiodic ($1/f$) \& fE/I & Broadband tilt/offset and normalized envelope critical-dynamics scaling & Language impairment, RRB trajectories, AQ, drug target engagement & Fit range, knee, DFA $>$ 0.6 gate, arousal, abnormal background EEG & Mechanistic E/I subtyping \& pharmacological trials \\
+Complexity \& entropy & Regularity across temporal coarse-graining scales & Maturational trajectory, tDCS modulation, sensory variability & Opposite ASD--TD directions across metrics/scales/noise residuals & Within-subject longitudinal or intervention tracking \\
+EEG microstates & GFP-peak scalp-map duration, occurrence, and syntax & Salience/DMN dynamics, AQ continuum, ABC/SRS trial shifts & EO vs.\ EC state, class count (4 vs.\ 7), $\alpha$-power coupling & Rapid whole-brain state flexibility \& trial monitoring \\
+Undirected FC \& graph & Symmetric phase/amplitude coupling and network efficiency & Adolescent/adult efficiency, CBD and rTMS reorganization & Volume conduction, avg.\ ref.\ ($<$32 ch), epoch length, ICLabel age & Multisite lifespan trajectories \& trial reorganization \\
+Directed functional conn. & Predictive lag flow (MVAR, DTF, TE, PTE) across sensors & Local vs.\ interhemispheric flow, rTMS/tDCS shifts, maturation & Low inter-metric agreement; predictive lag, not causal synaptic flow & Pre/post neuromodulation directional tracking \\
+ML, DL \& feature fusion & Regularized classifiers or neural embeddings predicting status & Case--control discrimination, responder prediction (trial baseline) & Leakage, Sheffield reuse ($4\times$ ML/DL), no external test & Reproducibility-regularized stratification w/ ext.\ validation \\
+\hline
+\multicolumn{5}{@{}p{17.0cm}@{}}{\scriptsize Underrepresented paradigms noted in Section~III-H: PAC/CFC, dFC/HMM states, anatomically constrained source-space modeling, and self-supervised EEG foundation models.}
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Comparison of Selected Prior ASD and Neurodevelopmental EEG Reviews (2013--2026) and the Present Review}
+\label{tab:reviews}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{2.55cm}
+c
+>{\raggedright\arraybackslash}p{2.45cm}
+>{\raggedright\arraybackslash}p{2.05cm}
+c
+>{\raggedright\arraybackslash}p{2.05cm}
+>{\raggedright\arraybackslash}p{2.35cm}
+>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\hline
+Review [Ref.] & Year & Scope / modality & Design & Inc.\ ($n$) & Appraisal tool & PROSPERO & Primary focus \\
+\hline
+Wang et al.~\cite{wang2013rseeg} & 2013 & ASD rs-EEG power & Narrative & NR & None & NR & Spectral U-shaped profile \\
+O'Reilly et al.~\cite{oreilly2017connectivity} & 2017 & ASD EEG/MEG FC & Systematic & 52$^a$ & Custom narrative & NR & Long-/short-range FC \\
+Bog\'ea Ribeiro~\cite{bogeatribeiro2023} & 2023 & ASD resting EEG & Systematic & 34 & Custom checklist & NR & Static FC \& spectral power \\
+Neo et al.~\cite{neo2023meta} & 2023 & ASD rs-EEG power & Meta-analysis & 41 & Quality items & NR & Pooled spectral effects \\
+Li et al.~\cite{li2024mlreview} & 2024 & ASD EEG ML diag. & Systematic & 38 & PROBAST (2019) & NR & ML diagnostic accuracy \\
+Stanyard et al.~\cite{stanyard2024aperiodic} & 2024 & Neurodev.\ $1/f$ slope & Systematic & 30 & Narrative & CRD42023363294 & Early $1/f$/Hurst slope \\
+Wei et al.~\cite{wei2025microstates} & 2025 & ASD EEG microstates & Meta-analysis & 14 & Custom items & CRD42024599897 & Age-linked microstates \\
+Martelli et al.~\cite{martelli2026xai} & 2026 & ASD EEG/ERP XAI & Systematic & 11 & Narrative & CRD420251231630 & Post-hoc XAI (to Nov.\ 2025) \\
+\hline
+\textbf{Present Review}$^b$ & \textbf{2026} & \textbf{7 ASD rs-EEG fam.} & \textbf{Purposive narr.$^b$} & \textbf{45 (FT)} & \textbf{FT audit (Fig.\ 4)} & \textbf{Not reg.} & \textbf{Cross-modality + DL} \\
+\hline
+\multicolumn{8}{@{}p{17.2cm}@{}}{\scriptsize $^a$O'Reilly et al.~\cite{oreilly2017connectivity} included 31 EEG and 21 MEG studies. $^b$Guided by SANRA~\cite{baethge2019sanra}; 100\% full-text verified. NR = not reported in retrieved source.}
+\end{tabular}
+\end{table*}
+
+% ----------------------------------------------------------------------
+\section{Discussion: Methodological Quality and Research Priorities}
+
+\subsection{Cohort Representativeness vs.\ Author Geography and Reporting (RQ3)}
+Separating \emph{participant recruitment region} from \emph{first-author affiliation region} (Fig.~\ref{fig:reports}a) prevents distorting global diversity. Autistic cohorts were recruited predominantly in North America (14, 31\%), Europe (13, 29\%), and East Asia (13, 29\%)---89\% combined---alongside the Middle East (2, 4\%), Oceania (2, 4\%), and Southeast Asia (1, 2\%), with \emph{zero} South Asian, South American, or Sub-Saharan African autistic cohorts in this corpus (the three South Asian first-author ML/DL papers \cite{kuriyakose2026hmm,kuriyakose2026xai,das2025embc} and one Middle Eastern first-author paper \cite{hafeez2026massive} all re-analyzed the UK Sheffield dataset \cite{dickinson2022sheffield}, accounting for the $+4$ European cohort shift from 9 author teams to 13 cohorts, while Xu et al.~\cite{xu2024cnnlstm} analyzed the US ACE GENDAAR cohort). Developmentally, school-age/adolescent ($n=20$, 44\%), early-childhood ($n=13$, 29\%), and adult ($n=10$, 22\%) studies dominate, with only one infant/toddler cohort \cite{chung2025rrb} and one lifespan consortium \cite{dejonge2026leap}.
+
+Core acquisition reporting is strong (Fig.~\ref{fig:reports}b): sampling rate (44/45, 97.8\%; only de Jonge et al.~\cite{dejonge2026leap} cross-references an external protocol paper), artifact handling (44/45, 97.8\%), reference (43/45, 95.6\%), channel count (42/45, 93.3\%), recording state (40/45, 88.9\%), and sex counts (38/45, 84.4\%). Statistical and confound safeguards lag: multiple-comparison correction (33/45, 73.3\%), epilepsy/seizure screening (31/45, 68.9\%), and effect sizes (28/45, 62.2\%). Under our manually verified three-tier operational audit, 20/45 (44.4\%) enforced medication exclusion, washout, stable-dose rules, or sensitivity analyses (2 reported/permitted usual meds only, 23 NR); 6/45 (13.3\%) explicitly included ID/MV participants or IQ~$<70$ while 13/45 (28.9\%) explicitly excluded ID or restricted to IQ~$\ge 70$/Level~1/high-functioning samples (26 NR); and while 20/45 (44.4\%) documented routine ICA/pipeline muscle-component rejection, \emph{0/45} reported dedicated EMG channels or quantitative high-frequency EMG regression (25 NR).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig4_cohort_and_reporting.pdf}
+\caption{Full-text-verified audit answering RQ3 across all 45 reviewed studies (per-study rows archived in \texttt{supplementary\_coding\_audit\_45.csv} in the companion GitHub repository). (a) Grouped comparison of \emph{participant cohort recruitment region} versus \emph{first-author affiliation region}, revealing zero South Asian, South American, or African autistic cohorts despite three South Asian and one Middle Eastern author team re-analyzing UK data. (b) Nine binary acquisition/statistical indicators (top) and three stacked operational-tier audits (bottom: Medication = 20 controlled/excl., 2 reported only, 23 NR; ID/MV = 6 included, 13 excluded, 26 NR; Muscle/EMG = 0 dedicated, 20 routine ICA/pipeline rejection, 25 NR).}
+\label{fig:reports}
+\end{figure*}
+
+\subsection{Why Findings Conflict: Heterogeneity, Comorbidity, and Confounds}
+Seemingly contradictory ASD rs-EEG results frequently arise from genuine biological stratification and protocol divergence:
+\begin{enumerate}
+\item \emph{Age, sex, and normative reversals:} Alpha power shifts between youth \cite{seczon2026alpha} and adulthood \cite{murray2025alpha}; graph efficiency reductions emerge mainly in adolescents/adults \cite{dejonge2026leap}; and sex-by-diagnosis interactions reshape phenotype links \cite{neuhaus2021youth}.
+\item \emph{Differential-diagnosis specificity:} Most designs contrast ASD solely against neurotypical peers, leaving unclear which EEG markers track core autism versus co-occurring ADHD, intellectual disability, or language disorder \cite{aiello2021dsm5,hours2022asd,lauzhu2019adhd,proteau2024fxs}.
+\item \emph{Subgroups, medication, and epileptiform activity:} Opposite $E>I$ and $E<I$ subtypes cancel in group averages \cite{arutiunian2026eisub}; psychotropic medications and sedation alter beta/alpha and $1/f$ slopes; and visually abnormal EEG---present in 41.5\% of Chan et al.'s ASD cohort \cite{chan2024fei}---can mask or reverse $\mathrm{fE/I}$ effects.
+\item \emph{State and estimator mismatch:} EO vs.\ EC alters microstates \cite{kalburgi2020micro} and nonlinear dynamics \cite{ahn2025lyap}, while five connectivity metrics yield low agreement in the same boys \cite{sarmukadam2020compare}.
+\end{enumerate}
+
+\subsection{Dataset Reuse, Institutional Concentration, and ML Leakage}
+Large psychiatric EEG benchmarks confirm that small case--control cohorts severely inflate effect-size variance \cite{ebadi2026sample}. In this corpus, \emph{five} reviewed studies reuse the exact same 28-adult UK Sheffield ASD dataset \cite{garciavite2026micro,kuriyakose2026hmm,kuriyakose2026xai,hafeez2026massive,das2025embc} (originally released by Dickinson, Jeste, and Milne \cite{dickinson2022sheffield}), \emph{four} draw from US ACE GENDAAR \cite{neuhaus2021youth,seczon2026alpha,arutiunian2026eisub,xu2024cnnlstm}, and \emph{ten} (22.2\%) stem from Beijing Normal University teams (eight from the Kang/BNU group \cite{kang2019entropy,kang2022dtf_rtms,geng2023effconn,kang2025tdcs_pte,kang2026micro_tdcs,kang2026lofchofc,kang2026rtms_id,kang2026gsngc}, plus two affiliated BNU studies sharing co-authors \cite{han2026complexity,tnsre2024gcnn}). Strikingly, although all five Sheffield reuses derive from the same raw 64-ch/2048-Hz BioSemi dataset (publicly released at 512\,Hz), each team subselected and downsampled it differently (25\,ch/512\,Hz \cite{garciavite2026micro}, 19\,ch/128\,Hz \cite{kuriyakose2026hmm}, NR\,ch/128\,Hz \cite{kuriyakose2026xai}, 32\,ch/256\,Hz \cite{hafeez2026massive}, and 64\,ch/512\,Hz \cite{das2025embc}), further undermining direct accuracy comparisons. Collapsing the four Sheffield ML/DL reuses raises the ML/DL median from $n_{\mathrm{ASD}}=44.0$ to $64.5$ (Fig.~\ref{fig:samples}). Combined with pre-split feature selection \cite{hafeez2026massive} and absent external test sets, near-perfect single-cohort accuracies (96--100\%) provide weak evidence of clinical generalizability \cite{riley2020bmj,rudin2019interpretable}.
+
+\subsection{Evaluating the 10 Intervention Trials With Balanced Skepticism}
+The 10 intervention studies span neurofeedback \cite{auer2025nfb}, pharmacotherapy (arbaclofen \cite{ellis2026arbaclofen}, bumetanide \cite{juarez2023bumetanide}, CBD \cite{parrella2026cbd}), neuromodulation (rTMS \cite{kang2022dtf_rtms,kang2026rtms_id}, tDCS \cite{hadoush2023tdcs,kang2025tdcs_pte,kang2026micro_tdcs}), and hippotherapy \cite{mansourjozan2026hippo}. While within-subject baselines improve causal sensitivity, enthusiasm must be tempered: several trials are small ($n=15$--24), short-term without durability follow-up, non-randomized \cite{mansourjozan2026hippo}, or explicitly open-label despite sham arms \cite{kang2026micro_tdcs}; sham-blinding fidelity, carryover effects, and publication bias remain under-reported. Future trials should follow CONSORT~2025 \cite{hopewell2025consort} with pre-registered EEG primary endpoints.
+
+\subsection{Standards, Biomarker Context, and Terminology}
+Moving beyond case--control discovery requires aligning ASD rs-EEG with established frameworks:
+\begin{itemize}
+\item \emph{Data and reporting standards:} Adopt EEG-BIDS \cite{pernet2019bids_eeg} for open archiving, OHBM COBIDAS-MEEG \cite{pernet2020cobidas} for acquisition/preprocessing disclosure (including eye state, muscle-artifact tier, reference, and fit $R^2$), and TRIPOD+AI \cite{collins2024tripodai} for prediction studies (mandating subject-level nested CV, ComBat harmonization \cite{fortin2018combat}, calibration, and external testing).
+\item \emph{Biomarker framing and incremental validity:} Under the FDA--NIH BEST framework \cite{fdanih2016best}, current rs-EEG metrics function best as \emph{stratification}, \emph{response}, or \emph{prognostic} biomarkers rather than standalone diagnostic replacements---and must demonstrate incremental value beyond low-cost standardized instruments such as SRS-2 \cite{constantino2012srs2}, RBS-R \cite{lam2007rbsr}, and SWAN \cite{swanson2012swan}, anchored by reliability (ICC \cite{shrout1979icc}) and false-discovery control \cite{benjamini1995fdr}.
+\item \emph{Inclusive terminology:} We use consistent ``autistic'' / ``non-autistic'' phrasing, retaining labels such as ``high-functioning'' or ``normal EEG'' only when quoting source-study inclusion definitions, and avoiding deficit-only neurophysiological framing.
+\end{itemize}
+
+\subsection{Limitations of This Review}
+As a purposive narrative review rather than a preregistered systematic review, this study does not compute pooled meta-analytic effect sizes or formal risk-of-bias scores (e.g., ROBINS-E/PROBAST+AI). Although targeted IEEE/DL lookups mitigated single-database gaps, no exhaustive Scopus, Embase, or PsycINFO sweep was performed, and 2026 accounts for 21 of 45 curated studies (newest-first recency skew). Nevertheless, 100\% human-verified full-text extraction backed by an auditable per-study coding sheet provides a transparent snapshot of current methods and pitfalls across all seven analytical families.
+
+% ----------------------------------------------------------------------
+\section{Conclusion}
+Full-text review of 45 peer-reviewed ASD rs-EEG studies (2019--2026) demonstrates substantial progress beyond canonical band-power comparisons toward spectral parameterization, E/I subtyping, dynamic microstates, sex- and age-aware modeling, intervention trials, and deep learning. Yet repeated reuse of the 28-adult UK Sheffield and US ACE GENDAAR datasets, BNU institutional concentration, zero dedicated EMG sensitivity checks, geographic cohort skew, and optimistic small-sample ML claims still constrain clinical translation. Coupling diverse developmental cohorts with EEG-BIDS, COBIDAS-MEEG, TRIPOD+AI, and CONSORT~2025 compliance, cross-modality modeling, reliability testing, and independent multisite validation represents the clearest path toward trustworthy clinical tools.
+
+\section*{Declarations}
+\textbf{Author contributions:} J.~Pendekanti and M.~Subashini~M read and manually verified the 45 included full-text studies, approved all extracted figures and coding criteria, and finalized the manuscript. J.~Pendekanti led retrieval, quantitative auditing, plotting, and drafting; M.~Subashini~M provided supervision and critical methodological review. \textbf{Funding:} No external grant funding supported this work. \textbf{Competing interests:} The authors declare no competing financial interests. \textbf{Data and code availability:} The 45-study master table (\texttt{asd\_rseeg\_45\_fulltext.csv}), auditable per-study coding sheet (\texttt{supplementary\_coding\_audit\_45.csv}), archived PubMed candidate export, figure-generation and audit scripts, and \LaTeX{}/Bib\TeX{} sources are openly available at \url{https://github.com/pendekantejeevan760-cpu/Research-articles---review-paper-material}. \textbf{AI-tool use:} An AI assistant (Google Antigravity) assisted solely with retrieval scripts, locating candidate text passages, arithmetic checks, figure plotting, \LaTeX{} formatting, and draft editing under the authors' direction.
+
+\begingroup
+\renewcommand{\baselinestretch}{0.84}\selectfont
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{-0.4pt}\setlength{\parskip}{0pt}}
+\bibliographystyle{IEEEtran}
+\bibliography{references_asd_rseeg}
+\endgroup
+
+\end{document}

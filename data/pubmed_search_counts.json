@@ -1,0 +1,26 @@
+{
+  "Spectral_PAF": {
+    "pubmed_total": 66,
+    "fetched": 30
+  },
+  "Aperiodic_EI": {
+    "pubmed_total": 31,
+    "fetched": 30
+  },
+  "Complexity_Entropy": {
+    "pubmed_total": 20,
+    "fetched": 20
+  },
+  "Microstates": {
+    "pubmed_total": 18,
+    "fetched": 18
+  },
+  "Functional_Connectivity": {
+    "pubmed_total": 54,
+    "fetched": 30
+  },
+  "ML_DL": {
+    "pubmed_total": 27,
+    "fetched": 27
+  }
+}
